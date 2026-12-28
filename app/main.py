@@ -1,8 +1,12 @@
-from fastapi import FastAPI, Depends
+from fastapi import FastAPI, Depends, Request
+from fastapi.responses import RedirectResponse
+from fastapi.templating import Jinja2Templates
+from starlette.middleware.sessions import SessionMiddleware
 from sqlalchemy import text
 from sqladmin import Admin, ModelView
 from app.config import settings
 from app.database import engine, Base, get_db
+from app.admin.auth import backend
 from app.models import (
     User, Currency, CurrencyRate,
     Client, ClientContact,
@@ -13,6 +17,8 @@ from app.models import (
 )
 
 app = FastAPI(title=settings.APP_NAME)
+app.add_middleware(SessionMiddleware, secret_key=settings.SECRET_KEY)
+templates = Jinja2Templates(directory="templates")
 
 
 async def init_db():
@@ -37,11 +43,30 @@ async def list_tables(db=Depends(get_db)):
     return {"tables": tables}
 
 
-# SQLAdmin - веб-интерфейс для управления данными
-admin = Admin(app, engine)
+# --- Страница входа ---
+@app.get("/admin/login")
+async def admin_login(request: Request):
+    return templates.TemplateResponse("login.html", {"request": request, "error": False})
 
 
-# Регистрируем модели в админке
+@app.post("/admin/login")
+async def admin_login_post(request: Request):
+    ok = await backend.login(request)
+    if ok:
+        return RedirectResponse("/admin")
+    return templates.TemplateResponse("login.html", {"request": request, "error": True})
+
+
+@app.get("/admin/logout")
+async def admin_logout(request: Request):
+    await backend.logout(request)
+    return RedirectResponse("/admin/login")
+
+
+# --- Админка с защитой ---
+admin = Admin(app, engine, authentication_backend=backend, secret_key=settings.SECRET_KEY)
+
+
 class UserAdmin(ModelView, model=User):
     column_list = [User.id, User.email, User.role, User.created_at]
     column_searchable_list = [User.email]
@@ -77,7 +102,6 @@ class ProjectAdmin(ModelView, model=Project):
     name_plural = "Проекты"
 
 
-# Добавляем модели в админку
 admin.add_view(UserAdmin)
 admin.add_view(ClientAdmin)
 admin.add_view(InfluencerAdmin)
