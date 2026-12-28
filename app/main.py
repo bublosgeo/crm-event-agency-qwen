@@ -2,7 +2,12 @@ from fastapi import FastAPI, Depends
 from sqlalchemy import text
 from app.config import settings
 from app.database import engine, Base, get_db
-from app.models import User, Currency, CurrencyRate  # <- подключаем полки
+from app.models import (
+    User, Currency, CurrencyRate,
+    Client, ClientContact,
+    Influencer, Representative,
+    Contractor,
+)
 
 app = FastAPI(title=settings.APP_NAME)
 
