@@ -7,6 +7,8 @@ from app.models import (
     Client, ClientContact,
     Influencer, Representative,
     Contractor,
+    Project, ProjectInfluencer, ProjectContractor, BudgetItem,
+    AuditLog,
 )
 
 app = FastAPI(title=settings.APP_NAME)
