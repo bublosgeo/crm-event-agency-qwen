@@ -44,6 +44,7 @@ class Client(Base):
     is_anonymized = Column(Boolean, default=False)
 
     contacts = relationship("ClientContact", back_populates="client", cascade="all, delete-orphan")
+    projects = relationship("Project", back_populates="client")
 
 
 class ClientContact(Base):

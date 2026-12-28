@@ -76,6 +76,7 @@ class Influencer(Base):
     is_anonymized = Column(Boolean, default=False)
 
     representatives = relationship("Representative", back_populates="influencer", cascade="all, delete-orphan")
+    project_influencers = relationship("ProjectInfluencer", back_populates="influencer")
 
 
 class Representative(Base):

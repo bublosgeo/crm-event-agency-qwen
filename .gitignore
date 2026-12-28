@@ -1,0 +1,15 @@
+# Local environment / secrets  (contains SECRET_KEY and admin password)
+.env
+
+# Runtime database (contains live CRM data - back up separately)
+crm.db
+*.db
+*.sqlite3
+
+# Python virtualenv (recreate with: python3 -m venv venv && pip install -r requirements.txt)
+venv/
+
+# Python bytecode
+__pycache__/
+*.py[cod]
+*$py.class
