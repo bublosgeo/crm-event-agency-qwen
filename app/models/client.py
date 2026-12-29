@@ -45,6 +45,7 @@ class Client(Base):
 
     contacts = relationship("ClientContact", back_populates="client", cascade="all, delete-orphan")
     projects = relationship("Project", back_populates="client")
+    created_by_user = relationship("User", back_populates="created_clients")
 
 
 class ClientContact(Base):

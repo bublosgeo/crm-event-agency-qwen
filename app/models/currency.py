@@ -3,6 +3,7 @@ from sqlalchemy import (
     ForeignKey, UniqueConstraint
 )
 from sqlalchemy.sql import func
+from sqlalchemy.orm import relationship
 from app.database import Base
 
 
@@ -23,6 +24,8 @@ class CurrencyRate(Base):
     rate = Column(Numeric(10, 4), nullable=False)
     updated_at = Column(DateTime(timezone=True), server_default=func.now(), onupdate=func.now())
     updated_by = Column(Integer, ForeignKey("users.id"), nullable=True)
+
+    updated_by_user = relationship("User", back_populates="currency_rates")
 
     __table_args__ = (
         UniqueConstraint('from_currency', 'to_currency', name='unique_currency_pair'),
