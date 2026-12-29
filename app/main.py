@@ -43,7 +43,7 @@ async def list_tables(db=Depends(get_db)):
 
 
 # --- Админка (встроенная форма входа SQLAdmin) ---
-admin = Admin(app, engine, authentication_backend=backend, secret_key=settings.SECRET_KEY)
+admin = Admin(app, engine, authentication_backend=backend)
 
 
 # --- Пользователи ---
@@ -188,3 +188,16 @@ admin.add_view(ProjectInfluencerAdmin)
 admin.add_view(ProjectContractorAdmin)
 admin.add_view(BudgetItemAdmin)
 admin.add_view(AuditLogAdmin)
+
+# SQLAdmin derives URLs by slugifying the class name ("CurrencyRate" -> "currency-rate").
+# Normalize the view identities so the short URLs (/admin/currencyrate/list etc.) work.
+_IDENTITY_MAP = {
+    "currency-rate": "currencyrate",
+    "client-contact": "clientcontact",
+    "project-influencer": "projectinfluencer",
+    "project-contractor": "projectcontractor",
+    "budget-item": "budgetitem",
+    "audit-log": "auditlog",
+}
+for _view in admin.views:
+    _view.identity = _IDENTITY_MAP.get(_view.identity, _view.identity)
