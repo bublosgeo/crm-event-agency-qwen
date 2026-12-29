@@ -47,6 +47,9 @@ class Client(Base):
     projects = relationship("Project", back_populates="client")
     created_by_user = relationship("User", back_populates="created_clients")
 
+    def __str__(self):
+        return f"{self.name} ({self.country})" if self.country else self.name
+
 
 class ClientContact(Base):
     __tablename__ = "client_contacts"

@@ -78,6 +78,9 @@ class Influencer(Base):
     representatives = relationship("Representative", back_populates="influencer", cascade="all, delete-orphan")
     project_influencers = relationship("ProjectInfluencer", back_populates="influencer")
 
+    def __str__(self):
+        return f"{self.name} ({self.niche})" if self.niche else self.name
+
 
 class Representative(Base):
     __tablename__ = "representatives"

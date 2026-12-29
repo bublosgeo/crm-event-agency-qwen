@@ -14,6 +14,9 @@ class Currency(Base):
     name = Column(String(50), nullable=False)
     symbol = Column(String(5), nullable=False)
 
+    def __str__(self):
+        return f"{self.code} ({self.name})"
+
 
 class CurrencyRate(Base):
     __tablename__ = "currency_rates"

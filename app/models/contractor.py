@@ -72,3 +72,6 @@ class Contractor(Base):
     is_anonymized = Column(Boolean, default=False)
 
     representatives = relationship("Representative", back_populates="contractor", cascade="all, delete-orphan")
+
+    def __str__(self):
+        return f"{self.name} ({self.type})" if self.type else self.name

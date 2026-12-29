@@ -31,6 +31,9 @@ class Project(Base):
     contractors = relationship("ProjectContractor", back_populates="project", cascade="all, delete-orphan")
     budget_items = relationship("BudgetItem", back_populates="project", cascade="all, delete-orphan")
 
+    def __str__(self):
+        return f"{self.name} ({self.status})" if self.status else self.name
+
 
 class ProjectInfluencer(Base):
     __tablename__ = "project_influencers"
@@ -55,6 +58,9 @@ class ProjectInfluencer(Base):
     project = relationship("Project", back_populates="influencers")
     influencer = relationship("Influencer", back_populates="project_influencers")
 
+    def __str__(self):
+        return f"{self.influencer} — {self.fee} {self.currency_code}"
+
 
 class ProjectContractor(Base):
     __tablename__ = "project_contractors"
@@ -76,6 +82,9 @@ class ProjectContractor(Base):
     project = relationship("Project", back_populates="contractors")
     contractor = relationship("Contractor")
 
+    def __str__(self):
+        return f"{self.contractor} — {self.fee} {self.currency_code}"
+
 
 class BudgetItem(Base):
     __tablename__ = "budget_items"
@@ -95,3 +104,6 @@ class BudgetItem(Base):
     created_at = Column(DateTime(timezone=True), server_default=func.now())
 
     project = relationship("Project", back_populates="budget_items")
+
+    def __str__(self):
+        return f"{self.category}: {self.amount} {self.currency_code}"
