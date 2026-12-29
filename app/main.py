@@ -46,10 +46,77 @@ async def list_tables(db=Depends(get_db)):
 admin = Admin(app, engine, authentication_backend=backend)
 
 
+# --- Общие choices ---
+ROLE_CHOICES = {
+    "Admin": "Администратор",
+    "Principal": "Владелец",
+    "Manager": "Менеджер",
+    "Viewer": "Наблюдатель",
+}
+
+CLIENT_STATUS_CHOICES = {
+    "lead": "Лид",
+    "active": "Активный",
+    "archived": "Архив",
+}
+
+CLIENT_ENTITY_CHOICES = {
+    "legal_ru": "Юрлицо РФ",
+    "legal_intl": "Иностранное юрлицо",
+    "individual": "Физлицо",
+}
+
+INFLUENCER_ENTITY_CHOICES = {
+    "individual_ru": "Физлицо РФ",
+    "self_employed": "Самозанятый",
+    "legal_ru": "ИП/Юрлицо РФ",
+    "legal_intl": "Иностранное юрлицо",
+}
+
+CONTRACTOR_TYPE_CHOICES = {
+    "venue": "Площадка",
+    "equipment": "Оборудование",
+    "catering": "Кейтеринг",
+    "other": "Другое",
+}
+
+PROJECT_STATUS_CHOICES = {
+    "lead": "Лид",
+    "briefing": "Брифинг",
+    "budget_approval": "Согласование бюджета",
+    "contract_signed": "Договор подписан",
+    "preparation": "Подготовка",
+    "event_done": "Мероприятие проведено",
+    "reporting": "Отчетность",
+    "closed": "Закрыт",
+}
+
+INVOICE_STATUS_CHOICES = {
+    "not_requested": "Не запрашивался",
+    "requested": "Запрошен",
+    "issued": "Выставлен",
+    "paid": "Оплачен",
+}
+
+PAYMENT_STATUS_CHOICES = {
+    "unpaid": "Не оплачено",
+    "partial": "Частично",
+    "paid": "Оплачено",
+    "acts_signed": "Акты подписаны",
+}
+
+RELATIONSHIP_TYPE_CHOICES = {
+    "manager": "Менеджер",
+    "agent": "Агент",
+    "agency": "Агентство",
+}
+
+
 # --- Пользователи ---
 class UserAdmin(ModelView, model=User):
     column_list = [User.id, User.full_name, User.position, User.email, User.role, User.created_at]
     column_searchable_list = [User.full_name, User.email]
+    form_choices = {User.role: ROLE_CHOICES}
     name = "Пользователь"
     name_plural = "Пользователи"
 
@@ -62,27 +129,35 @@ class CurrencyAdmin(ModelView, model=Currency):
     name_plural = "Валюты"
 
 
-# --- Курсы валют (нужны FK: from_currency, to_currency) ---
+# --- Курсы валют ---
 class CurrencyRateAdmin(ModelView, model=CurrencyRate):
     column_list = [CurrencyRate.id, CurrencyRate.from_currency, CurrencyRate.to_currency,
                    CurrencyRate.rate, CurrencyRate.updated_at]
     form_include_pk = True
+    form_choices = {
+        CurrencyRate.from_currency: {"RUB": "RUB (₽)", "USD": "USD ($)", "EUR": "EUR (€)", "AED": "AED (د.إ)", "CNY": "CNY (¥)"},
+        CurrencyRate.to_currency: {"RUB": "RUB (₽)", "USD": "USD ($)", "EUR": "EUR (€)", "AED": "AED (د.إ)", "CNY": "CNY (¥)"},
+    }
     name = "Курс валют"
     name_plural = "Курсы валют"
 
 
-# --- Клиенты (created_by это FK, contacts это relationship — скрываем relationship) ---
+# --- Клиенты ---
 class ClientAdmin(ModelView, model=Client):
     column_list = [Client.id, Client.name, Client.industry, Client.country,
                    Client.status, Client.created_at]
     column_searchable_list = [Client.name]
     form_include_pk = True
     form_excluded_columns = [Client.contacts]
+    form_choices = {
+        Client.status: CLIENT_STATUS_CHOICES,
+        Client.entity_type: CLIENT_ENTITY_CHOICES,
+    }
     name = "Клиент"
     name_plural = "Клиенты"
 
 
-# --- Контакты клиентов (нужен FK: client_id) ---
+# --- Контакты клиентов ---
 class ClientContactAdmin(ModelView, model=ClientContact):
     column_list = [ClientContact.id, ClientContact.client, ClientContact.name,
                    ClientContact.position, ClientContact.email, ClientContact.phone_1]
@@ -92,73 +167,102 @@ class ClientContactAdmin(ModelView, model=ClientContact):
     name_plural = "Контакты клиентов"
 
 
-# --- Инфлюенсеры (скрываем relationship representatives) ---
+# --- Инфлюенсеры ---
 class InfluencerAdmin(ModelView, model=Influencer):
     column_list = [Influencer.id, Influencer.name, Influencer.niche, Influencer.city,
                    Influencer.rating, Influencer.created_at]
     column_searchable_list = [Influencer.name, Influencer.niche]
     form_excluded_columns = [Influencer.representatives]
+    form_choices = {
+        Influencer.entity_type: INFLUENCER_ENTITY_CHOICES,
+    }
     name = "Инфлюенсер"
     name_plural = "Инфлюенсеры"
 
 
-# --- Представители (нужны FK: influencer_id, contractor_id) ---
+# --- Представители ---
 class RepresentativeAdmin(ModelView, model=Representative):
     column_list = [Representative.id, Representative.name, Representative.relationship_type,
                    Representative.influencer, Representative.contractor]
     column_searchable_list = [Representative.name]
     form_include_pk = True
+    form_choices = {
+        Representative.relationship_type: RELATIONSHIP_TYPE_CHOICES,
+    }
     name = "Представитель"
     name_plural = "Представители"
 
 
-# --- Подрядчики (скрываем relationship representatives) ---
+# --- Подрядчики ---
 class ContractorAdmin(ModelView, model=Contractor):
     column_list = [Contractor.id, Contractor.name, Contractor.type, Contractor.city,
                    Contractor.rating, Contractor.created_at]
     column_searchable_list = [Contractor.name]
     form_excluded_columns = [Contractor.representatives]
+    form_choices = {
+        Contractor.type: CONTRACTOR_TYPE_CHOICES,
+        Contractor.entity_type: INFLUENCER_ENTITY_CHOICES,
+    }
     name = "Подрядчик"
     name_plural = "Подрядчики"
 
 
-# --- Проекты (нужны FK: client_id, budget_currency, responsible_user_id; скрываем relationships) ---
+# --- Проекты ---
 class ProjectAdmin(ModelView, model=Project):
     column_list = [Project.id, Project.name, Project.client, Project.status,
                    Project.budget_total, Project.budget_currency, Project.created_at]
     column_searchable_list = [Project.name]
     form_include_pk = True
     form_excluded_columns = [Project.influencers, Project.contractors, Project.budget_items]
+    form_choices = {
+        Project.status: PROJECT_STATUS_CHOICES,
+        Project.budget_currency: {"RUB": "RUB (₽)", "USD": "USD ($)", "EUR": "EUR (€)", "AED": "AED (د.إ)", "CNY": "CNY (¥)"},
+    }
     name = "Проект"
     name_plural = "Проекты"
 
 
-# --- Инфлюенсеры в проектах (нужны FK: project_id, influencer_id, currency_code) ---
+# --- Инфлюенсеры в проектах ---
 class ProjectInfluencerAdmin(ModelView, model=ProjectInfluencer):
     column_list = [ProjectInfluencer.id, ProjectInfluencer.project, ProjectInfluencer.influencer,
                    ProjectInfluencer.fee, ProjectInfluencer.currency_code,
                    ProjectInfluencer.invoice_status, ProjectInfluencer.payment_status]
     form_include_pk = True
+    form_choices = {
+        ProjectInfluencer.currency_code: {"RUB": "RUB (₽)", "USD": "USD ($)", "EUR": "EUR (€)", "AED": "AED (د.إ)", "CNY": "CNY (¥)"},
+        ProjectInfluencer.invoice_status: INVOICE_STATUS_CHOICES,
+        ProjectInfluencer.payment_status: PAYMENT_STATUS_CHOICES,
+    }
     name = "Инфлюенсер в проекте"
     name_plural = "Инфлюенсеры в проектах"
 
 
-# --- Подрядчики в проектах (нужны FK: project_id, contractor_id, currency_code) ---
+# --- Подрядчики в проектах ---
 class ProjectContractorAdmin(ModelView, model=ProjectContractor):
     column_list = [ProjectContractor.id, ProjectContractor.project, ProjectContractor.contractor,
                    ProjectContractor.fee, ProjectContractor.currency_code,
                    ProjectContractor.invoice_status, ProjectContractor.payment_status]
     form_include_pk = True
+    form_choices = {
+        ProjectContractor.currency_code: {"RUB": "RUB (₽)", "USD": "USD ($)", "EUR": "EUR (€)", "AED": "AED (د.إ)", "CNY": "CNY (¥)"},
+        ProjectContractor.invoice_status: INVOICE_STATUS_CHOICES,
+        ProjectContractor.payment_status: PAYMENT_STATUS_CHOICES,
+    }
     name = "Подрядчик в проекте"
     name_plural = "Подрядчики в проектах"
 
 
-# --- Статьи бюджета (нужны FK: project_id, currency_code) ---
+# --- Статьи бюджета ---
 class BudgetItemAdmin(ModelView, model=BudgetItem):
     column_list = [BudgetItem.id, BudgetItem.project, BudgetItem.category,
                    BudgetItem.amount, BudgetItem.currency_code,
                    BudgetItem.invoice_status, BudgetItem.payment_status]
     form_include_pk = True
+    form_choices = {
+        BudgetItem.currency_code: {"RUB": "RUB (₽)", "USD": "USD ($)", "EUR": "EUR (€)", "AED": "AED (د.إ)", "CNY": "CNY (¥)"},
+        BudgetItem.invoice_status: INVOICE_STATUS_CHOICES,
+        BudgetItem.payment_status: PAYMENT_STATUS_CHOICES,
+    }
     name = "Статья бюджета"
     name_plural = "Статьи бюджета"
 
