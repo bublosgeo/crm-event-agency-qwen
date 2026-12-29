@@ -45,8 +45,8 @@ admin = Admin(app, engine, authentication_backend=backend)
 
 
 class UserAdmin(ModelView, model=User):
-    column_list = [User.id, User.email, User.role, User.created_at]
-    column_searchable_list = [User.email]
+    column_list = [User.id, User.full_name, User.position, User.email, User.role, User.created_at]
+    column_searchable_list = [User.full_name, User.email]
     name = "Пользователь"
     name_plural = "Пользователи"
 
