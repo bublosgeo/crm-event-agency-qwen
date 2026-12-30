@@ -82,7 +82,7 @@ class CurrencyRateAdmin(ModelView, model=CurrencyRate):
 class ClientAdmin(ModelView, model=Client):
     column_list = [Client.id, Client.name, Client.industry, Client.country, Client.status, Client.created_at]
     column_searchable_list = [Client.name]
-    form_excluded_columns = [Client.contacts]
+    form_excluded_columns = ["contacts"]
     form_overrides = {"status": SelectField, "entity_type": SelectField}
     form_args = {"status": {"choices": CLIENT_STATUS_CHOICES}, "entity_type": {"choices": CLIENT_ENTITY_CHOICES}}
     name = "Клиент"; name_plural = "Клиенты"
@@ -97,7 +97,7 @@ class ClientContactAdmin(ModelView, model=ClientContact):
 class InfluencerAdmin(ModelView, model=Influencer):
     column_list = [Influencer.id, Influencer.name, Influencer.niche, Influencer.city, Influencer.rating, Influencer.created_at]
     column_searchable_list = [Influencer.name, Influencer.niche]
-    form_excluded_columns = [Influencer.representatives]
+    form_excluded_columns = ["representatives"]
     form_overrides = {"entity_type": SelectField}
     form_args = {"entity_type": {"choices": INFLUENCER_ENTITY_CHOICES}}
     name = "Инфлюенсер"; name_plural = "Инфлюенсеры"
@@ -123,7 +123,7 @@ class ContractorAdmin(ModelView, model=Contractor):
 class ProjectAdmin(ModelView, model=Project):
     column_list = [Project.id, Project.name, Project.client, Project.status, Project.budget_total, Project.budget_currency, Project.created_at]
     column_searchable_list = [Project.name]
-    form_excluded_columns = [Project.influencers, Project.contractors, Project.budget_items]
+    form_excluded_columns = ["influencers", "contractors", "budget_items"]
     form_overrides = {"status": SelectField, "budget_currency": SelectField}
     form_args = {"status": {"choices": PROJECT_STATUS_CHOICES}, "budget_currency": {"choices": CURRENCY_CHOICES}}
     name = "Проект"; name_plural = "Проекты"
