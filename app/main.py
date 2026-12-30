@@ -55,8 +55,12 @@ PROJECT_STATUS_CHOICES = [("lead", "Лид"), ("briefing", "Брифинг"), ("
 INVOICE_STATUS_CHOICES = [("not_requested", "Не запрашивался"), ("requested", "Запрошен"), ("issued", "Выставлен"), ("paid", "Оплачен")]
 PAYMENT_STATUS_CHOICES = [("unpaid", "Не оплачено"), ("partial", "Частично"), ("paid", "Оплачено"), ("acts_signed", "Акты подписаны")]
 RELATIONSHIP_TYPE_CHOICES = [("manager", "Менеджер"), ("agent", "Агент"), ("agency", "Агентство")]
-CURRENCY_CHOICES = [("RUB", "RUB (₽)"), ("USD", "USD ($)"), ("EUR", "EUR (€)"), ("AED", "AED (د.إ)"), ("CNY", "CNY (¥)")]
 
+
+# ВАЖНО: form_overrides/form_args ставим ТОЛЬКО на обычные String-колонки (enum).
+# На FK-поля (currency_code, from_currency, to_currency, budget_currency, client, project,
+# influencer, contractor, responsible_user) override НЕ ставим — sqladmin сам строит
+# select по связанной модели через её __str__. form_ajax_refs и form_include_pk убраны.
 
 class UserAdmin(ModelView, model=User):
     column_list = [User.id, User.full_name, User.position, User.email, User.role, User.created_at]
@@ -74,8 +78,7 @@ class CurrencyAdmin(ModelView, model=Currency):
 
 class CurrencyRateAdmin(ModelView, model=CurrencyRate):
     column_list = [CurrencyRate.id, CurrencyRate.from_currency, CurrencyRate.to_currency, CurrencyRate.rate, CurrencyRate.updated_at]
-    form_overrides = {"from_currency": SelectField, "to_currency": SelectField}
-    form_args = {"from_currency": {"choices": CURRENCY_CHOICES}, "to_currency": {"choices": CURRENCY_CHOICES}}
+    # from_currency / to_currency — FK: select по Currency.__str__ автоматически
     name = "Курс валют"; name_plural = "Курсы валют"
 
 
@@ -91,6 +94,7 @@ class ClientAdmin(ModelView, model=Client):
 class ClientContactAdmin(ModelView, model=ClientContact):
     column_list = [ClientContact.id, ClientContact.client, ClientContact.name, ClientContact.position, ClientContact.email, ClientContact.phone_1]
     column_searchable_list = [ClientContact.name, ClientContact.email]
+    # client — FK: select по Client.__str__ автоматически
     name = "Контакт клиента"; name_plural = "Контакты клиентов"
 
 
@@ -106,6 +110,7 @@ class InfluencerAdmin(ModelView, model=Influencer):
 class RepresentativeAdmin(ModelView, model=Representative):
     column_list = [Representative.id, Representative.name, Representative.relationship_type, Representative.influencer, Representative.contractor]
     column_searchable_list = [Representative.name]
+    # influencer / contractor — FK: select по __str__ автоматически
     form_overrides = {"relationship_type": SelectField}
     form_args = {"relationship_type": {"choices": RELATIONSHIP_TYPE_CHOICES}}
     name = "Представитель"; name_plural = "Представители"
@@ -114,7 +119,7 @@ class RepresentativeAdmin(ModelView, model=Representative):
 class ContractorAdmin(ModelView, model=Contractor):
     column_list = [Contractor.id, Contractor.name, Contractor.type, Contractor.city, Contractor.rating, Contractor.created_at]
     column_searchable_list = [Contractor.name]
-    form_excluded_columns = [Contractor.representatives]
+    form_excluded_columns = ["representatives"]
     form_overrides = {"type": SelectField, "entity_type": SelectField}
     form_args = {"type": {"choices": CONTRACTOR_TYPE_CHOICES}, "entity_type": {"choices": INFLUENCER_ENTITY_CHOICES}}
     name = "Подрядчик"; name_plural = "Подрядчики"
@@ -124,29 +129,33 @@ class ProjectAdmin(ModelView, model=Project):
     column_list = [Project.id, Project.name, Project.client, Project.status, Project.budget_total, Project.budget_currency, Project.created_at]
     column_searchable_list = [Project.name]
     form_excluded_columns = ["influencers", "contractors", "budget_items"]
-    form_overrides = {"status": SelectField, "budget_currency": SelectField}
-    form_args = {"status": {"choices": PROJECT_STATUS_CHOICES}, "budget_currency": {"choices": CURRENCY_CHOICES}}
+    # client / responsible_user / budget_currency — FK: select по __str__ автоматически
+    form_overrides = {"status": SelectField}
+    form_args = {"status": {"choices": PROJECT_STATUS_CHOICES}}
     name = "Проект"; name_plural = "Проекты"
 
 
 class ProjectInfluencerAdmin(ModelView, model=ProjectInfluencer):
     column_list = [ProjectInfluencer.id, ProjectInfluencer.project, ProjectInfluencer.influencer, ProjectInfluencer.fee, ProjectInfluencer.currency_code, ProjectInfluencer.invoice_status, ProjectInfluencer.payment_status]
-    form_overrides = {"currency_code": SelectField, "invoice_status": SelectField, "payment_status": SelectField}
-    form_args = {"currency_code": {"choices": CURRENCY_CHOICES}, "invoice_status": {"choices": INVOICE_STATUS_CHOICES}, "payment_status": {"choices": PAYMENT_STATUS_CHOICES}}
+    # project / influencer / currency_code — FK: select по __str__ автоматически
+    form_overrides = {"invoice_status": SelectField, "payment_status": SelectField}
+    form_args = {"invoice_status": {"choices": INVOICE_STATUS_CHOICES}, "payment_status": {"choices": PAYMENT_STATUS_CHOICES}}
     name = "Инфлюенсер в проекте"; name_plural = "Инфлюенсеры в проектах"
 
 
 class ProjectContractorAdmin(ModelView, model=ProjectContractor):
     column_list = [ProjectContractor.id, ProjectContractor.project, ProjectContractor.contractor, ProjectContractor.fee, ProjectContractor.currency_code, ProjectContractor.invoice_status, ProjectContractor.payment_status]
-    form_overrides = {"currency_code": SelectField, "invoice_status": SelectField, "payment_status": SelectField}
-    form_args = {"currency_code": {"choices": CURRENCY_CHOICES}, "invoice_status": {"choices": INVOICE_STATUS_CHOICES}, "payment_status": {"choices": PAYMENT_STATUS_CHOICES}}
+    # project / contractor / currency_code — FK: select по __str__ автоматически
+    form_overrides = {"invoice_status": SelectField, "payment_status": SelectField}
+    form_args = {"invoice_status": {"choices": INVOICE_STATUS_CHOICES}, "payment_status": {"choices": PAYMENT_STATUS_CHOICES}}
     name = "Подрядчик в проекте"; name_plural = "Подрядчики в проектах"
 
 
 class BudgetItemAdmin(ModelView, model=BudgetItem):
     column_list = [BudgetItem.id, BudgetItem.project, BudgetItem.category, BudgetItem.amount, BudgetItem.currency_code, BudgetItem.invoice_status, BudgetItem.payment_status]
-    form_overrides = {"currency_code": SelectField, "invoice_status": SelectField, "payment_status": SelectField}
-    form_args = {"currency_code": {"choices": CURRENCY_CHOICES}, "invoice_status": {"choices": INVOICE_STATUS_CHOICES}, "payment_status": {"choices": PAYMENT_STATUS_CHOICES}}
+    # project / currency_code — FK: select по __str__ автоматически
+    form_overrides = {"invoice_status": SelectField, "payment_status": SelectField}
+    form_args = {"invoice_status": {"choices": INVOICE_STATUS_CHOICES}, "payment_status": {"choices": PAYMENT_STATUS_CHOICES}}
     name = "Статья бюджета"; name_plural = "Статьи бюджета"
 
 
