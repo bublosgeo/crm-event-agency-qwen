@@ -126,10 +126,7 @@ class UserAdmin(ModelView, model=User):
     column_list = [User.id, User.full_name, User.position, User.email, User.role, User.created_at]
     column_searchable_list = [User.full_name, User.email]
     form_overrides = {
-        "role": SelectField,
-    }
-    form_args = {
-        "role": {"choices": ROLE_CHOICES},
+        "role": SelectField(choices=ROLE_CHOICES),
     }
     name = "Пользователь"
     name_plural = "Пользователи"
@@ -147,14 +144,9 @@ class CurrencyAdmin(ModelView, model=Currency):
 class CurrencyRateAdmin(ModelView, model=CurrencyRate):
     column_list = [CurrencyRate.id, CurrencyRate.from_currency, CurrencyRate.to_currency,
                    CurrencyRate.rate, CurrencyRate.updated_at]
-    form_include_pk = True
     form_overrides = {
-        "from_currency": SelectField,
-        "to_currency": SelectField,
-    }
-    form_args = {
-        "from_currency": {"choices": CURRENCY_CHOICES},
-        "to_currency": {"choices": CURRENCY_CHOICES},
+        "from_currency": SelectField(choices=CURRENCY_CHOICES),
+        "to_currency": SelectField(choices=CURRENCY_CHOICES),
     }
     name = "Курс валют"
     name_plural = "Курсы валют"
@@ -165,26 +157,23 @@ class ClientAdmin(ModelView, model=Client):
     column_list = [Client.id, Client.name, Client.industry, Client.country,
                    Client.status, Client.created_at]
     column_searchable_list = [Client.name]
-    form_include_pk = True
     form_excluded_columns = [Client.contacts]
     form_overrides = {
-        "status": SelectField,
-        "entity_type": SelectField,
-    }
-    form_args = {
-        "status": {"choices": CLIENT_STATUS_CHOICES},
-        "entity_type": {"choices": CLIENT_ENTITY_CHOICES},
+        "status": SelectField(choices=CLIENT_STATUS_CHOICES),
+        "entity_type": SelectField(choices=CLIENT_ENTITY_CHOICES),
     }
     name = "Клиент"
     name_plural = "Клиенты"
 
 
-# --- Контакты клиентов ---
+# --- Контакты клиентов (FK: client → dropdown с поиском) ---
 class ClientContactAdmin(ModelView, model=ClientContact):
     column_list = [ClientContact.id, ClientContact.client, ClientContact.name,
                    ClientContact.position, ClientContact.email, ClientContact.phone_1]
     column_searchable_list = [ClientContact.name, ClientContact.email]
-    form_include_pk = True
+    form_ajax_refs = {
+        "client": {"fields": ["name"]},
+    }
     name = "Контакт клиента"
     name_plural = "Контакты клиентов"
 
@@ -196,26 +185,23 @@ class InfluencerAdmin(ModelView, model=Influencer):
     column_searchable_list = [Influencer.name, Influencer.niche]
     form_excluded_columns = [Influencer.representatives]
     form_overrides = {
-        "entity_type": SelectField,
-    }
-    form_args = {
-        "entity_type": {"choices": INFLUENCER_ENTITY_CHOICES},
+        "entity_type": SelectField(choices=INFLUENCER_ENTITY_CHOICES),
     }
     name = "Инфлюенсер"
     name_plural = "Инфлюенсеры"
 
 
-# --- Представители ---
+# --- Представители (FK: influencer, contractor → dropdowns с поиском) ---
 class RepresentativeAdmin(ModelView, model=Representative):
     column_list = [Representative.id, Representative.name, Representative.relationship_type,
                    Representative.influencer, Representative.contractor]
     column_searchable_list = [Representative.name]
-    form_include_pk = True
-    form_overrides = {
-        "relationship_type": SelectField,
+    form_ajax_refs = {
+        "influencer": {"fields": ["name"]},
+        "contractor": {"fields": ["name"]},
     }
-    form_args = {
-        "relationship_type": {"choices": RELATIONSHIP_TYPE_CHOICES},
+    form_overrides = {
+        "relationship_type": SelectField(choices=RELATIONSHIP_TYPE_CHOICES),
     }
     name = "Представитель"
     name_plural = "Представители"
@@ -228,97 +214,83 @@ class ContractorAdmin(ModelView, model=Contractor):
     column_searchable_list = [Contractor.name]
     form_excluded_columns = [Contractor.representatives]
     form_overrides = {
-        "type": SelectField,
-        "entity_type": SelectField,
-    }
-    form_args = {
-        "type": {"choices": CONTRACTOR_TYPE_CHOICES},
-        "entity_type": {"choices": INFLUENCER_ENTITY_CHOICES},
+        "type": SelectField(choices=CONTRACTOR_TYPE_CHOICES),
+        "entity_type": SelectField(choices=INFLUENCER_ENTITY_CHOICES),
     }
     name = "Подрядчик"
     name_plural = "Подрядчики"
 
 
-# --- Проекты (ИСПРАВЛЕНО: убрано дублирование Client/Client Id и Responsible User/Responsible User Id) ---
+# --- Проекты (FK: client, responsible_user → dropdowns с поиском) ---
 class ProjectAdmin(ModelView, model=Project):
     column_list = [Project.id, Project.name, Project.client, Project.status,
                    Project.budget_total, Project.budget_currency, Project.created_at]
     column_searchable_list = [Project.name]
-    form_include_pk = True
     form_excluded_columns = [
         Project.influencers,
         Project.contractors,
         Project.budget_items,
-        Project.client_id,  # Исключаем FK, оставляем relationship client
-        Project.responsible_user_id,  # Исключаем FK, оставляем relationship responsible_user
     ]
-    form_overrides = {
-        "status": SelectField,
-        "budget_currency": SelectField,
+    form_ajax_refs = {
+        "client": {"fields": ["name"]},
+        "responsible_user": {"fields": ["full_name", "email"]},
     }
-    form_args = {
-        "status": {"choices": PROJECT_STATUS_CHOICES},
-        "budget_currency": {"choices": CURRENCY_CHOICES},
+    form_overrides = {
+        "status": SelectField(choices=PROJECT_STATUS_CHOICES),
+        "budget_currency": SelectField(choices=CURRENCY_CHOICES),
     }
     name = "Проект"
     name_plural = "Проекты"
 
 
-# --- Инфлюенсеры в проектах ---
+# --- Инфлюенсеры в проектах (FK: project, influencer → dropdowns с поиском) ---
 class ProjectInfluencerAdmin(ModelView, model=ProjectInfluencer):
     column_list = [ProjectInfluencer.id, ProjectInfluencer.project, ProjectInfluencer.influencer,
                    ProjectInfluencer.fee, ProjectInfluencer.currency_code,
                    ProjectInfluencer.invoice_status, ProjectInfluencer.payment_status]
-    form_include_pk = True
-    form_overrides = {
-        "currency_code": SelectField,
-        "invoice_status": SelectField,
-        "payment_status": SelectField,
+    form_ajax_refs = {
+        "project": {"fields": ["name"]},
+        "influencer": {"fields": ["name"]},
     }
-    form_args = {
-        "currency_code": {"choices": CURRENCY_CHOICES},
-        "invoice_status": {"choices": INVOICE_STATUS_CHOICES},
-        "payment_status": {"choices": PAYMENT_STATUS_CHOICES},
+    form_overrides = {
+        "currency_code": SelectField(choices=CURRENCY_CHOICES),
+        "invoice_status": SelectField(choices=INVOICE_STATUS_CHOICES),
+        "payment_status": SelectField(choices=PAYMENT_STATUS_CHOICES),
     }
     name = "Инфлюенсер в проекте"
     name_plural = "Инфлюенсеры в проектах"
 
 
-# --- Подрядчики в проектах ---
+# --- Подрядчики в проектах (FK: project, contractor → dropdowns с поиском) ---
 class ProjectContractorAdmin(ModelView, model=ProjectContractor):
     column_list = [ProjectContractor.id, ProjectContractor.project, ProjectContractor.contractor,
                    ProjectContractor.fee, ProjectContractor.currency_code,
                    ProjectContractor.invoice_status, ProjectContractor.payment_status]
-    form_include_pk = True
-    form_overrides = {
-        "currency_code": SelectField,
-        "invoice_status": SelectField,
-        "payment_status": SelectField,
+    form_ajax_refs = {
+        "project": {"fields": ["name"]},
+        "contractor": {"fields": ["name"]},
     }
-    form_args = {
-        "currency_code": {"choices": CURRENCY_CHOICES},
-        "invoice_status": {"choices": INVOICE_STATUS_CHOICES},
-        "payment_status": {"choices": PAYMENT_STATUS_CHOICES},
+    form_overrides = {
+        "currency_code": SelectField(choices=CURRENCY_CHOICES),
+        "invoice_status": SelectField(choices=INVOICE_STATUS_CHOICES),
+        "payment_status": SelectField(choices=PAYMENT_STATUS_CHOICES),
     }
     name = "Подрядчик в проекте"
     name_plural = "Подрядчики в проектах"
 
 
-# --- Статьи бюджета ---
+# --- Статьи бюджета (FK: project → dropdown с поиском) ---
 class BudgetItemAdmin(ModelView, model=BudgetItem):
     column_list = [BudgetItem.id, BudgetItem.project, BudgetItem.category,
                    BudgetItem.amount, BudgetItem.currency_code,
                    BudgetItem.invoice_status, BudgetItem.payment_status]
-    form_include_pk = True
-    form_overrides = {
-        "currency_code": SelectField,
-        "invoice_status": SelectField,
-        "payment_status": SelectField,
+    form_ajax_refs = {
+        "project": {"fields": ["name"]},
     }
-    form_args = {
-        "currency_code": {"choices": CURRENCY_CHOICES},
-        "invoice_status": {"choices": INVOICE_STATUS_CHOICES},
-        "payment_status": {"choices": PAYMENT_STATUS_CHOICES},
+    form_overrides = {
+        "currency_code": SelectField(choices=CURRENCY_CHOICES),
+        "invoice_status": SelectField(choices=INVOICE_STATUS_CHOICES),
+        "payment_status": SelectField(choices=PAYMENT_STATUS_CHOICES),
     }
     name = "Статья бюджета"
     name_plural = "Статьи бюджета"
