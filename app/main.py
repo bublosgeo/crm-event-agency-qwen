@@ -126,7 +126,10 @@ class UserAdmin(ModelView, model=User):
     column_list = [User.id, User.full_name, User.position, User.email, User.role, User.created_at]
     column_searchable_list = [User.full_name, User.email]
     form_overrides = {
-        "role": SelectField(choices=ROLE_CHOICES),
+        "role": SelectField,
+    }
+    form_args = {
+        "role": {"choices": ROLE_CHOICES},
     }
     name = "Пользователь"
     name_plural = "Пользователи"
@@ -146,8 +149,12 @@ class CurrencyRateAdmin(ModelView, model=CurrencyRate):
                    CurrencyRate.rate, CurrencyRate.updated_at]
     form_include_pk = True
     form_overrides = {
-        "from_currency": SelectField(choices=CURRENCY_CHOICES),
-        "to_currency": SelectField(choices=CURRENCY_CHOICES),
+        "from_currency": SelectField,
+        "to_currency": SelectField,
+    }
+    form_args = {
+        "from_currency": {"choices": CURRENCY_CHOICES},
+        "to_currency": {"choices": CURRENCY_CHOICES},
     }
     name = "Курс валют"
     name_plural = "Курсы валют"
@@ -161,8 +168,12 @@ class ClientAdmin(ModelView, model=Client):
     form_include_pk = True
     form_excluded_columns = [Client.contacts]
     form_overrides = {
-        "status": SelectField(choices=CLIENT_STATUS_CHOICES),
-        "entity_type": SelectField(choices=CLIENT_ENTITY_CHOICES),
+        "status": SelectField,
+        "entity_type": SelectField,
+    }
+    form_args = {
+        "status": {"choices": CLIENT_STATUS_CHOICES},
+        "entity_type": {"choices": CLIENT_ENTITY_CHOICES},
     }
     name = "Клиент"
     name_plural = "Клиенты"
@@ -185,7 +196,10 @@ class InfluencerAdmin(ModelView, model=Influencer):
     column_searchable_list = [Influencer.name, Influencer.niche]
     form_excluded_columns = [Influencer.representatives]
     form_overrides = {
-        "entity_type": SelectField(choices=INFLUENCER_ENTITY_CHOICES),
+        "entity_type": SelectField,
+    }
+    form_args = {
+        "entity_type": {"choices": INFLUENCER_ENTITY_CHOICES},
     }
     name = "Инфлюенсер"
     name_plural = "Инфлюенсеры"
@@ -198,7 +212,10 @@ class RepresentativeAdmin(ModelView, model=Representative):
     column_searchable_list = [Representative.name]
     form_include_pk = True
     form_overrides = {
-        "relationship_type": SelectField(choices=RELATIONSHIP_TYPE_CHOICES),
+        "relationship_type": SelectField,
+    }
+    form_args = {
+        "relationship_type": {"choices": RELATIONSHIP_TYPE_CHOICES},
     }
     name = "Представитель"
     name_plural = "Представители"
@@ -211,8 +228,12 @@ class ContractorAdmin(ModelView, model=Contractor):
     column_searchable_list = [Contractor.name]
     form_excluded_columns = [Contractor.representatives]
     form_overrides = {
-        "type": SelectField(choices=CONTRACTOR_TYPE_CHOICES),
-        "entity_type": SelectField(choices=INFLUENCER_ENTITY_CHOICES),
+        "type": SelectField,
+        "entity_type": SelectField,
+    }
+    form_args = {
+        "type": {"choices": CONTRACTOR_TYPE_CHOICES},
+        "entity_type": {"choices": INFLUENCER_ENTITY_CHOICES},
     }
     name = "Подрядчик"
     name_plural = "Подрядчики"
@@ -226,8 +247,12 @@ class ProjectAdmin(ModelView, model=Project):
     form_include_pk = True
     form_excluded_columns = [Project.influencers, Project.contractors, Project.budget_items]
     form_overrides = {
-        "status": SelectField(choices=PROJECT_STATUS_CHOICES),
-        "budget_currency": SelectField(choices=CURRENCY_CHOICES),
+        "status": SelectField,
+        "budget_currency": SelectField,
+    }
+    form_args = {
+        "status": {"choices": PROJECT_STATUS_CHOICES},
+        "budget_currency": {"choices": CURRENCY_CHOICES},
     }
     name = "Проект"
     name_plural = "Проекты"
@@ -240,9 +265,14 @@ class ProjectInfluencerAdmin(ModelView, model=ProjectInfluencer):
                    ProjectInfluencer.invoice_status, ProjectInfluencer.payment_status]
     form_include_pk = True
     form_overrides = {
-        "currency_code": SelectField(choices=CURRENCY_CHOICES),
-        "invoice_status": SelectField(choices=INVOICE_STATUS_CHOICES),
-        "payment_status": SelectField(choices=PAYMENT_STATUS_CHOICES),
+        "currency_code": SelectField,
+        "invoice_status": SelectField,
+        "payment_status": SelectField,
+    }
+    form_args = {
+        "currency_code": {"choices": CURRENCY_CHOICES},
+        "invoice_status": {"choices": INVOICE_STATUS_CHOICES},
+        "payment_status": {"choices": PAYMENT_STATUS_CHOICES},
     }
     name = "Инфлюенсер в проекте"
     name_plural = "Инфлюенсеры в проектах"
@@ -255,9 +285,14 @@ class ProjectContractorAdmin(ModelView, model=ProjectContractor):
                    ProjectContractor.invoice_status, ProjectContractor.payment_status]
     form_include_pk = True
     form_overrides = {
-        "currency_code": SelectField(choices=CURRENCY_CHOICES),
-        "invoice_status": SelectField(choices=INVOICE_STATUS_CHOICES),
-        "payment_status": SelectField(choices=PAYMENT_STATUS_CHOICES),
+        "currency_code": SelectField,
+        "invoice_status": SelectField,
+        "payment_status": SelectField,
+    }
+    form_args = {
+        "currency_code": {"choices": CURRENCY_CHOICES},
+        "invoice_status": {"choices": INVOICE_STATUS_CHOICES},
+        "payment_status": {"choices": PAYMENT_STATUS_CHOICES},
     }
     name = "Подрядчик в проекте"
     name_plural = "Подрядчики в проектах"
@@ -270,9 +305,14 @@ class BudgetItemAdmin(ModelView, model=BudgetItem):
                    BudgetItem.invoice_status, BudgetItem.payment_status]
     form_include_pk = True
     form_overrides = {
-        "currency_code": SelectField(choices=CURRENCY_CHOICES),
-        "invoice_status": SelectField(choices=INVOICE_STATUS_CHOICES),
-        "payment_status": SelectField(choices=PAYMENT_STATUS_CHOICES),
+        "currency_code": SelectField,
+        "invoice_status": SelectField,
+        "payment_status": SelectField,
+    }
+    form_args = {
+        "currency_code": {"choices": CURRENCY_CHOICES},
+        "invoice_status": {"choices": INVOICE_STATUS_CHOICES},
+        "payment_status": {"choices": PAYMENT_STATUS_CHOICES},
     }
     name = "Статья бюджета"
     name_plural = "Статьи бюджета"
