@@ -148,6 +148,7 @@ class CurrencyRateAdmin(ModelView, model=CurrencyRate):
     column_list = [CurrencyRate.id, CurrencyRate.from_currency, CurrencyRate.to_currency,
                    CurrencyRate.rate, CurrencyRate.updated_at]
     form_include_pk = True
+    form_excluded_columns = [CurrencyRate.id, CurrencyRate.updated_by]
     form_overrides = {
         "from_currency": SelectField,
         "to_currency": SelectField,
@@ -166,7 +167,7 @@ class ClientAdmin(ModelView, model=Client):
                    Client.status, Client.created_at]
     column_searchable_list = [Client.name]
     form_include_pk = True
-    form_excluded_columns = [Client.contacts]
+    form_excluded_columns = [Client.contacts, Client.id]
     form_overrides = {
         "status": SelectField,
         "entity_type": SelectField,
@@ -185,6 +186,7 @@ class ClientContactAdmin(ModelView, model=ClientContact):
                    ClientContact.position, ClientContact.email, ClientContact.phone_1]
     column_searchable_list = [ClientContact.name, ClientContact.email]
     form_include_pk = True
+    form_excluded_columns = [ClientContact.id, ClientContact.client_id]
     name = "Контакт клиента"
     name_plural = "Контакты клиентов"
 
@@ -194,7 +196,7 @@ class InfluencerAdmin(ModelView, model=Influencer):
     column_list = [Influencer.id, Influencer.name, Influencer.niche, Influencer.city,
                    Influencer.rating, Influencer.created_at]
     column_searchable_list = [Influencer.name, Influencer.niche]
-    form_excluded_columns = [Influencer.representatives]
+    form_excluded_columns = [Influencer.representatives, Influencer.project_influencers]
     form_overrides = {
         "entity_type": SelectField,
     }
@@ -211,6 +213,7 @@ class RepresentativeAdmin(ModelView, model=Representative):
                    Representative.influencer, Representative.contractor]
     column_searchable_list = [Representative.name]
     form_include_pk = True
+    form_excluded_columns = [Representative.id, Representative.influencer_id, Representative.contractor_id]
     form_overrides = {
         "relationship_type": SelectField,
     }
@@ -251,6 +254,7 @@ class ProjectAdmin(ModelView, model=Project):
         Project.budget_items,
         Project.client_id,  # Исключаем FK, оставляем relationship client
         Project.responsible_user_id,  # Исключаем FK, оставляем relationship responsible_user
+        Project.id,  # Id генерируется автоматически
     ]
     form_overrides = {
         "status": SelectField,
@@ -270,6 +274,7 @@ class ProjectInfluencerAdmin(ModelView, model=ProjectInfluencer):
                    ProjectInfluencer.fee, ProjectInfluencer.currency_code,
                    ProjectInfluencer.invoice_status, ProjectInfluencer.payment_status]
     form_include_pk = True
+    form_excluded_columns = [ProjectInfluencer.id, ProjectInfluencer.project_id, ProjectInfluencer.influencer_id]
     form_overrides = {
         "currency_code": SelectField,
         "invoice_status": SelectField,
@@ -290,6 +295,7 @@ class ProjectContractorAdmin(ModelView, model=ProjectContractor):
                    ProjectContractor.fee, ProjectContractor.currency_code,
                    ProjectContractor.invoice_status, ProjectContractor.payment_status]
     form_include_pk = True
+    form_excluded_columns = [ProjectContractor.id, ProjectContractor.project_id, ProjectContractor.contractor_id]
     form_overrides = {
         "currency_code": SelectField,
         "invoice_status": SelectField,
@@ -310,6 +316,7 @@ class BudgetItemAdmin(ModelView, model=BudgetItem):
                    BudgetItem.amount, BudgetItem.currency_code,
                    BudgetItem.invoice_status, BudgetItem.payment_status]
     form_include_pk = True
+    form_excluded_columns = [BudgetItem.id, BudgetItem.project_id]
     form_overrides = {
         "currency_code": SelectField,
         "invoice_status": SelectField,
